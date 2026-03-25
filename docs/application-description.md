@@ -81,3 +81,9 @@ Vrací kompletní detail konkrétního filmu včetně plného seznamu žánrů j
 GET /genre/movie/list?language=cs-CZ&api_key={key}
 ```
 Vrací kompletní seznam filmových žánrů. Používá se při inicializaci aplikace pro předplnění tabulky `Genre`.
+
+## Ukázka UI
+
+Níže je zobrazen návrh obrazovky Watchlist s přehledem filmů, stavem sledování, žánrovými štítky a hvězdičkovým hodnocením.
+
+![Watchlist Screen](screen-watchlist.png)
