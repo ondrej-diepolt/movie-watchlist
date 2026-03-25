@@ -9,7 +9,7 @@
 
 Movie Watchlist je mobilní aplikace pro správu osobního seznamu filmů. Umožňuje uživateli vyhledávat filmy, přidávat je do osobního seznamu a sledovat jejich stav sledování. Aplikace je určena pro casual diváky, kteří si chtějí udržet přehled o filmech, které chtějí vidět, právě sledují nebo již viděli.
 
-Uživatel může každému filmu přiřadit stav sledování (*Chci vidět*, *Viděno*), ohodnotit ho hvězdičkami (0–5) a přidat vlastní textovou recenzi. Filmy lze procházet, filtrovat podle žánru a stavu sledování a řadit podle různých kritérií.
+Uživatel může každému filmu přiřadit stav sledování (*Chci vidět*, *Rozkoukáno* ,*Viděno*), ohodnotit ho hvězdičkami (0–5) a přidat vlastní textovou recenzi. Filmy lze procházet, filtrovat podle žánru a stavu sledování a řadit podle různých kritérií.
 
 ---
 
