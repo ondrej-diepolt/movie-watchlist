@@ -24,7 +24,7 @@ Reprezentuje film stažený z TMDB API a uložený lokálně.
 | title | String | Název filmu |
 | year | Int | Rok vydání |
 | overview | String | Popis děje |
-| posterUrl | String | URL plakátu |
+| posterPath | String | Relativní cesta k plakátu (prefix: `https://image.tmdb.org/t/p/w500`) |
 
 ### WatchlistEntry
 Reprezentuje uživatelský záznam k danému filmu.
