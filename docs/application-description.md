@@ -84,6 +84,9 @@ Vrací kompletní seznam filmových žánrů. Používá se při inicializaci ap
 
 ## Ukázka UI
 
-Níže je zobrazen návrh obrazovky Watchlist s přehledem filmů, stavem sledování, žánrovými štítky a hvězdičkovým hodnocením.
+Níže jsou zobrazeny návrhy klíčových obrazovek aplikace.
 
-![Watchlist Screen](screen-watchlist.png)
+| | | |
+|---|---|---|
+| ![](screen-watchlist.png) | ![](discover-screen.png) | ![](movie-detail-screen.png) |
+| ![](settings-screen.png) | | |
