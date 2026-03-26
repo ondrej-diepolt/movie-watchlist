@@ -86,7 +86,7 @@ Vrací kompletní seznam filmových žánrů. Používá se při inicializaci ap
 
 Níže jsou zobrazeny návrhy klíčových obrazovek aplikace.
 
-| | | |
-|---|---|---|
-| ![](screen-watchlist.png) | ![](discover-screen.png) | ![](movie-detail-screen.png) |
-| ![](settings-screen.png) | | |
+| | |
+|---|---|
+| ![](screen-watchlist.png) | ![](discover-screen.png) |
+| ![](settings-screen.png) | ![](movie-detail-screen.png) |
