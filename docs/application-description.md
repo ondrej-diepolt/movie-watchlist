@@ -88,5 +88,5 @@ Níže jsou zobrazeny návrhy klíčových obrazovek aplikace.
 
 | | |
 |---|---|
-| ![](screen-watchlist.png) | ![](discover-screen.png) |
-| ![](settings-screen.png) | ![](movie-detail-screen.png) |
+| ![](screen-watchlist.png) | ![](movie-detail-screen.png) |
+| ![](discover-screen.png) | ![](settings-screen.png) |
