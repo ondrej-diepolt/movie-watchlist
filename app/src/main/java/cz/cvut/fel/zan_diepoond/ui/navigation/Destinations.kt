@@ -16,6 +16,17 @@ object Destinations {
     const val WATCHLIST = "watchlist"
     const val DISCOVER = "discover"
     const val SETTINGS = "settings"
+
+    // Movie Detail - obrazovka s argumentem movieId
+    const val MOVIE_DETAIL_ROUTE = "movie_detail"
+    const val MOVIE_ID_ARG = "movieId"
+    const val MOVIE_DETAIL = "$MOVIE_DETAIL_ROUTE/{$MOVIE_ID_ARG}"
+
+    /**
+     * Vytvoří konkrétní route pro Movie Detail s daným ID.
+     * Použití: navController.navigate(Destinations.movieDetail(123))
+     */
+    fun movieDetail(movieId: Int): String = "$MOVIE_DETAIL_ROUTE/$movieId"
 }
 
 /**

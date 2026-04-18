@@ -17,6 +17,9 @@ import cz.cvut.fel.zan_diepoond.ui.screens.discover.DiscoverScreen
 import cz.cvut.fel.zan_diepoond.ui.screens.home.HomeScreen
 import cz.cvut.fel.zan_diepoond.ui.screens.settings.SettingsScreen
 import cz.cvut.fel.zan_diepoond.ui.screens.watchlist.WatchlistScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import cz.cvut.fel.zan_diepoond.ui.screens.detail.MovieDetailScreen
 
 /**
  * Core Composable aplikace. Obaluje celou UI.
@@ -69,10 +72,30 @@ fun AppRoot() {
             startDestination = Destinations.HOME,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(Destinations.HOME) { HomeScreen() }
+            composable(Destinations.HOME) {
+                HomeScreen(
+                    onOpenMovieDetail = { movieId ->
+                        navController.navigate(Destinations.movieDetail(movieId))
+                    }
+                )
+            }
             composable(Destinations.WATCHLIST) { WatchlistScreen() }
             composable(Destinations.DISCOVER) { DiscoverScreen() }
             composable(Destinations.SETTINGS) { SettingsScreen() }
+
+            composable(
+                route = Destinations.MOVIE_DETAIL,
+                arguments = listOf(
+                    navArgument(Destinations.MOVIE_ID_ARG) { type = NavType.IntType }
+                )
+            ) { entry ->
+                val movieId = entry.arguments?.getInt(Destinations.MOVIE_ID_ARG) ?: 0
+                MovieDetailScreen(
+                    movieId = movieId,
+                    onBack = { navController.popBackStack() }
+                )
+            }
         }
+
     }
 }
