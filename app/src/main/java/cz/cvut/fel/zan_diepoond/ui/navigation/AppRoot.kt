@@ -75,7 +75,13 @@ fun AppRoot() {
             composable(Destinations.HOME) {
                 HomeScreen()
             }
-            composable(Destinations.WATCHLIST) { WatchlistScreen() }
+            composable(Destinations.WATCHLIST) {
+                WatchlistScreen(
+                    onMovieClick = { movieId ->
+                        navController.navigate(Destinations.movieDetail(movieId))
+                    }
+                )
+            }
             composable(Destinations.DISCOVER) { DiscoverScreen() }
             composable(Destinations.SETTINGS) { SettingsScreen() }
 
