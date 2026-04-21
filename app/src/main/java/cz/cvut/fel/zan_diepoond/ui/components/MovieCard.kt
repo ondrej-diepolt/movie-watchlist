@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,16 +23,14 @@ import androidx.compose.ui.unit.dp
 import cz.cvut.fel.zan_diepoond.ui.theme.MovieWatchlistTheme
 
 /**
- * Karta filmu pro seznamové zobrazení (Watchlist, Discover).
+ * Karta filmu pro seznamové zobrazení.
  *
- * Zobrazuje vlevo poster, vpravo informace: rok, název, hodnocení.
+ * Podporuje dva módy:
+ * - Normal: jen onClick navigace na detail
+ * - Selection mode: zobrazí checkbox, onClick toggluje výběr
  *
- * @param title název filmu
- * @param year rok vydání
- * @param posterPath cesta k posteru (může být null)
- * @param rating hodnocení 0-5 (zobrazuje se jen pokud > 0)
- * @param onClick akce při kliku na celou kartu (typicky navigace na detail)
- * @param modifier Compose modifier
+ * @param isSelected zda je karta aktuálně vybraná (zobrazí checkbox jako checked)
+ * @param isSelectionMode zda je aktivní multi-select mode (zobrazí checkbox)
  */
 @Composable
 fun MovieCard(
@@ -41,17 +39,35 @@ fun MovieCard(
     posterPath: String?,
     rating: Int,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
+    isSelected: Boolean = false,
+    isSelectionMode: Boolean = false
 ) {
     Card(
-        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        colors = if (isSelected) {
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        } else {
+            CardDefaults.cardColors()
+        }
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Checkbox v multi-select modu
+            if (isSelectionMode) {
+                Checkbox(
+                    checked = isSelected,
+                    onCheckedChange = { onClick() }
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+            }
+
             PosterImage(
                 posterPath = posterPath,
                 contentDescription = "Poster for $title",
@@ -101,14 +117,16 @@ private fun MovieCardPreview() {
 
 @Preview(showBackground = true)
 @Composable
-private fun MovieCardUnratedPreview() {
+private fun MovieCardSelectedPreview() {
     MovieWatchlistTheme {
         MovieCard(
             title = "The Dark Knight",
             year = 2008,
             posterPath = null,
-            rating = 0,
+            rating = 5,
             onClick = {},
+            isSelected = true,
+            isSelectionMode = true,
             modifier = Modifier.padding(8.dp)
         )
     }
