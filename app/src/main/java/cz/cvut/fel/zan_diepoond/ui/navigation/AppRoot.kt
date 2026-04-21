@@ -87,13 +87,9 @@ fun AppRoot() {
 
             composable(
                 route = Destinations.MOVIE_DETAIL,
-                arguments = listOf(
-                    navArgument(Destinations.MOVIE_ID_ARG) { type = NavType.IntType }
-                )
-            ) { entry ->
-                val movieId = entry.arguments?.getInt(Destinations.MOVIE_ID_ARG) ?: 0
+                arguments = listOf(navArgument(Destinations.MOVIE_ID_ARG) { type = NavType.IntType })
+            ) {
                 MovieDetailScreen(
-                    movieId = movieId,
                     onBack = { navController.popBackStack() }
                 )
             }
