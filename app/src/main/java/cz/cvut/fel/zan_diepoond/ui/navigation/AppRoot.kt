@@ -73,11 +73,7 @@ fun AppRoot() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Destinations.HOME) {
-                HomeScreen(
-                    onOpenMovieDetail = { movieId ->
-                        navController.navigate(Destinations.movieDetail(movieId))
-                    }
-                )
+                HomeScreen()
             }
             composable(Destinations.WATCHLIST) { WatchlistScreen() }
             composable(Destinations.DISCOVER) { DiscoverScreen() }
