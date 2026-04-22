@@ -58,31 +58,6 @@ class HomeViewModel(
         initialValue = HomeUiState()
     )
 
-    /**
-     * Testovací funkce: přidá film do watchlistu.
-     *
-     */
-    fun addSampleMovie() {
-        viewModelScope.launch {
-            val sampleMovie = MovieEntity(
-                id = (1000..9999).random(),
-                title = listOf("Inception", "The Matrix", "Interstellar", "Dune", "Arrival")
-                    .random(),
-                year = (1990..2024).random(),
-                overview = "Sample movie for testing data pipeline.",
-                posterPath = null
-            )
-            repository.addToWatchlist(
-                movie = sampleMovie,
-                genreIds = emptyList(),
-                status = listOf(
-                    WatchStatus.WANT_TO_WATCH,
-                    WatchStatus.WATCHING,
-                    WatchStatus.WATCHED
-                ).random()
-            )
-        }
-    }
 
     companion object {
         /**

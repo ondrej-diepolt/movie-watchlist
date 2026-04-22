@@ -53,7 +53,6 @@ fun HomeScreen(
     ) { innerPadding ->
         HomeContent(
             uiState = uiState,
-            onAddSampleClick = viewModel::addSampleMovie,
             contentPadding = innerPadding
         )
     }
@@ -62,7 +61,6 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     uiState: HomeUiState,
-    onAddSampleClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
@@ -107,21 +105,6 @@ private fun HomeContent(
                 modifier = Modifier.weight(1f)
             )
         }
-
-        // Testovací tlačítko
-        Button(
-            onClick = onAddSampleClick,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text("Add sample movie (test)")
-        }
-
-        Text(
-            text = "This button is for testing the data pipeline. " +
-                    "It will be removed when the Discover screen with TMDB API is added.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 

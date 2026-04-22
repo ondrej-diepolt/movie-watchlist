@@ -8,66 +8,66 @@ import cz.cvut.fel.zan_diepoond.data.local.entity.MovieEntity
 import cz.cvut.fel.zan_diepoond.data.local.entity.MovieWithGenresAndEntry
 import cz.cvut.fel.zan_diepoond.data.local.entity.WatchStatus
 import cz.cvut.fel.zan_diepoond.data.local.entity.WatchlistEntryEntity
+import cz.cvut.fel.zan_diepoond.data.remote.TmdbApi
+import cz.cvut.fel.zan_diepoond.data.remote.toGenreEntity
+import cz.cvut.fel.zan_diepoond.data.remote.toMovieEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
 
 /**
- * Repository pro práci s filmy, watchlistem a žánry.
+ * Repository pro filmy, watchlist a žánry.
+ *
+ * Kombinuje:
+ * - Lokální Room DB
+ * - TMDB REST API
+ *
+ * Read operace vrací Flow (reactive, auto-update).
+ * Write operace jsou suspend a běží na Dispatchers.IO.
+ * Síťové operace vrací Result<T> pro explicit error handling.
  */
 class MovieRepository(
     private val movieDao: MovieDao,
     private val watchlistDao: WatchlistDao,
-    private val genreDao: GenreDao
+    private val genreDao: GenreDao,
+    private val tmdbApi: TmdbApi
 ) {
 
     // ==========================================
-    // ČTECÍ OPERACE
+    // READ OPERATIONS (Flow - reactive)
     // ==========================================
 
-    /** Všechny filmy ve watchlistu, řazené od nejnověji přidaného. */
     fun observeWatchlist(): Flow<List<MovieWithGenresAndEntry>> =
         watchlistDao.observeAllWatchlisted()
 
-    /** Filmy ve watchlistu s daným statusem. */
     fun observeWatchlistByStatus(status: WatchStatus): Flow<List<MovieWithGenresAndEntry>> =
         watchlistDao.observeByStatus(status)
 
-    /** Detail filmu podle ID. Emituje null, pokud film v DB není. */
     fun observeMovie(movieId: Int): Flow<MovieWithGenresAndEntry?> =
         movieDao.observeMovie(movieId)
 
-    /** Celkový počet filmů ve watchlistu - pro Home obrazovku. */
     fun observeTotalCount(): Flow<Int> =
         watchlistDao.observeTotalCount()
 
-    /** Počet filmů s daným statusem - pro Home obrazovku. */
     fun observeCountByStatus(status: WatchStatus): Flow<Int> =
         watchlistDao.observeCountByStatus(status)
 
-    /** Všechny žánry seřazené abecedně. */
     fun observeAllGenres(): Flow<List<GenreEntity>> =
         genreDao.observeAll()
 
     // ==========================================
-    // ZÁPISOVÉ OPERACE
+    // LOCAL WRITE OPERATIONS
     // ==========================================
 
-    /**
-     * Přidá film do watchlistu.
-     *
-     * Pokud už ve watchlistu je, aktualizuje jeho status a ponechá
-     * existující rating + review (neztratí uživatelská data).
-     */
     suspend fun addToWatchlist(
         movie: MovieEntity,
         genreIds: List<Int>,
         status: WatchStatus = WatchStatus.WANT_TO_WATCH
     ) = withContext(Dispatchers.IO) {
-        // Zajistí existenci filmu v DB (upsert)
         movieDao.upsertMovieWithGenres(movie, genreIds)
 
         val existingEntry = watchlistDao.getEntryForMovie(movie.id)
+
         val entry = existingEntry?.copy(status = status)
             ?: WatchlistEntryEntity(
                 movieId = movie.id,
@@ -80,18 +80,15 @@ class MovieRepository(
         watchlistDao.upsertEntry(entry)
     }
 
-    /** Odebere film z watchlistu (sám film v DB zůstane). */
     suspend fun removeFromWatchlist(movieId: Int) = withContext(Dispatchers.IO) {
         watchlistDao.deleteEntryForMovie(movieId)
     }
 
-    /** Aktualizuje status sledování. */
     suspend fun updateStatus(movieId: Int, status: WatchStatus) = withContext(Dispatchers.IO) {
         val entry = watchlistDao.getEntryForMovie(movieId) ?: return@withContext
         watchlistDao.upsertEntry(entry.copy(status = status))
     }
 
-    /** Aktualizuje hodnocení*/
     suspend fun updateRatingAndReview(
         movieId: Int,
         starRating: Int,
@@ -106,13 +103,68 @@ class MovieRepository(
         )
     }
 
-    /** Ověří, zda jsou v DB předplněné žánry */
     suspend fun hasGenres(): Boolean = withContext(Dispatchers.IO) {
         genreDao.count() > 0
     }
 
-    /** Bulk insert žánrů - použije se při první inicializaci z TMDB. */
     suspend fun insertGenres(genres: List<GenreEntity>) = withContext(Dispatchers.IO) {
         genreDao.upsertAll(genres)
     }
+
+    // ==========================================
+    // TMDB NETWORK OPERATIONS
+    // ==========================================
+
+    /**
+     * Vyhledá filmy podle textového dotazu přes TMDB API.
+     *
+     * Vrací Result<List<SearchResult>> - success s výsledky, nebo failure s chybou.
+     * Výsledky ukládány až při addToWatchlist.
+     */
+    suspend fun searchMovies(query: String): Result<List<SearchResult>> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val response = tmdbApi.searchMovies(query = query)
+                response.results.map { dto ->
+                    SearchResult(
+                        movie = dto.toMovieEntity(),
+                        genreIds = dto.genreIds
+                    )
+                }
+            }
+        }
+
+    /**
+     * Načte detail filmu z TMDB a uloží jej do lokální DB.
+     */
+    suspend fun fetchAndStoreMovie(movieId: Int): Result<MovieEntity> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val dto = tmdbApi.getMovieDetail(movieId)
+                val entity = dto.toMovieEntity()
+                val genreIds = dto.genres.map { it.id }
+                movieDao.upsertMovieWithGenres(entity, genreIds)
+                entity
+            }
+        }
+
+    /**
+     * Stáhne seznam všech žánrů z TMDB a uloží do lokální DB.
+     */
+    suspend fun refreshGenres(): Result<Unit> = withContext(Dispatchers.IO) {
+        runCatching {
+            val response = tmdbApi.getGenres()
+            val entities = response.genres.map { it.toGenreEntity() }
+            genreDao.upsertAll(entities)
+            Unit
+        }
+    }
 }
+
+/**
+ * Výsledek vyhledávání - kombinuje film a ID jeho žánrů.
+ */
+data class SearchResult(
+    val movie: MovieEntity,
+    val genreIds: List<Int>
+)

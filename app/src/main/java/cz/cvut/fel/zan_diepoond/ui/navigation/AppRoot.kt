@@ -82,7 +82,15 @@ fun AppRoot() {
                     }
                 )
             }
-            composable(Destinations.DISCOVER) { DiscoverScreen() }
+
+            composable(Destinations.DISCOVER) {
+                DiscoverScreen(
+                    onMovieClick = { movieId ->
+                        navController.navigate(Destinations.movieDetail(movieId))
+                    }
+                )
+            }
+
             composable(Destinations.SETTINGS) { SettingsScreen() }
 
             composable(
