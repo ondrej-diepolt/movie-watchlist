@@ -2,6 +2,7 @@ package cz.cvut.fel.zan_diepoond.di
 
 import android.content.Context
 import cz.cvut.fel.zan_diepoond.data.local.AppDatabase
+import cz.cvut.fel.zan_diepoond.data.preferences.UserPreferencesRepository
 import cz.cvut.fel.zan_diepoond.data.remote.TmdbApi
 import cz.cvut.fel.zan_diepoond.data.remote.TmdbClientFactory
 import cz.cvut.fel.zan_diepoond.data.repository.MovieRepository
@@ -13,6 +14,7 @@ import cz.cvut.fel.zan_diepoond.data.repository.MovieRepository
  * - AppDatabase (Room)
  * - TmdbApi (Retrofit klient)
  * - MovieRepository (kombinuje oba)
+ * - UserPreferencesRepository (DataStore)
  */
 class AppContainer(context: Context) {
 
@@ -33,5 +35,9 @@ class AppContainer(context: Context) {
             genreDao = database.genreDao(),
             tmdbApi = tmdbApi
         )
+    }
+
+    val userPreferencesRepository: UserPreferencesRepository by lazy {
+        UserPreferencesRepository(appContext)
     }
 }

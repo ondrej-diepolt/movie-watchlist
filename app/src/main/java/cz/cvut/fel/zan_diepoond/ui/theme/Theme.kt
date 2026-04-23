@@ -5,6 +5,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
 
 private val LightColors = lightColorScheme(
     primary = PurplePrimary,
@@ -47,14 +51,20 @@ private val DarkColors = darkColorScheme(
 /**
  * Hlavní theme wrapper aplikace.
  *
- *
- * @param darkTheme jestli použít tmavý režim. Default = systémové nastavení.
  */
 @Composable
 fun MovieWatchlistTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit
 ) {
+    val context = LocalContext.current
+    val app = context.applicationContext as MovieWatchlistApp
+    val userPrefs = app.container.userPreferencesRepository
+
+    // Čte z DataStore, fallback na systém během initial load
+    val systemDark = isSystemInDarkTheme()
+    val darkTheme by userPrefs.darkModeFlow
+        .collectAsStateWithLifecycle(initialValue = systemDark)
+
     val colorScheme = if (darkTheme) DarkColors else LightColors
 
     MaterialTheme(

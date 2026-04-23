@@ -21,27 +21,29 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
 
-/**
- * Settings obrazovka.
- *
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
-    // Lokální state - v commitech #22-23 nahradíme DataStore-based ViewModelem
-    var darkThemeEnabled by remember { mutableStateOf(false) }
-    var reminderEnabled by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val app = context.applicationContext as MovieWatchlistApp
+
+    val viewModel: SettingsViewModel = viewModel(
+        factory = SettingsViewModel.provideFactory(app.container.userPreferencesRepository)
+    )
+
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = modifier,
@@ -50,10 +52,9 @@ fun SettingsScreen(
         }
     ) { innerPadding ->
         SettingsContent(
-            darkThemeEnabled = darkThemeEnabled,
-            onDarkThemeChange = { darkThemeEnabled = it },
-            reminderEnabled = reminderEnabled,
-            onReminderChange = { reminderEnabled = it },
+            uiState = uiState,
+            onDarkThemeChange = viewModel::setDarkTheme,
+            onReminderChange = viewModel::setWeeklyReminder,
             contentPadding = innerPadding
         )
     }
@@ -61,9 +62,8 @@ fun SettingsScreen(
 
 @Composable
 private fun SettingsContent(
-    darkThemeEnabled: Boolean,
+    uiState: SettingsUiState,
     onDarkThemeChange: (Boolean) -> Unit,
-    reminderEnabled: Boolean,
     onReminderChange: (Boolean) -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
@@ -85,7 +85,7 @@ private fun SettingsContent(
             icon = Icons.Outlined.Notifications,
             title = "Weekly reminder",
             subtitle = "Remind me every week to update my watchlist",
-            checked = reminderEnabled,
+            checked = uiState.weeklyReminderEnabled,
             onCheckedChange = onReminderChange
         )
 
@@ -93,22 +93,19 @@ private fun SettingsContent(
             icon = Icons.Outlined.DarkMode,
             title = "Dark theme",
             subtitle = "Switch between light and dark visual styles",
-            checked = darkThemeEnabled,
+            checked = uiState.darkThemeEnabled,
             onCheckedChange = onDarkThemeChange
         )
 
         Text(
-            text = "Note: settings persistence and notifications will be " +
-                    "implemented in the A4-A5 block.",
+            text = "Note: weekly reminder notifications will be activated " +
+                    "in commit #22 (A5 block).",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-/**
- * Znovupoužitelný řádek s ikonou, textem a switch.
- */
 @Composable
 private fun SettingToggleRow(
     icon: ImageVector,
