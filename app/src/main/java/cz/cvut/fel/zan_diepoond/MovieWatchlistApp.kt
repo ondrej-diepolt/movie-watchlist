@@ -3,6 +3,7 @@ package cz.cvut.fel.zan_diepoond
 import android.app.Application
 import android.util.Log
 import cz.cvut.fel.zan_diepoond.di.AppContainer
+import cz.cvut.fel.zan_diepoond.notifications.NotificationChannels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -11,6 +12,10 @@ import kotlinx.coroutines.launch
 /**
  * Application class aplikace Movie Watchlist.
  *
+ * Inicializuje:
+ * - AppContainer (DI)
+ * - Notifikační kanály
+ * - Bootstrap žánrů z TMDB při prvním spuštění
  */
 class MovieWatchlistApp : Application() {
 
@@ -22,13 +27,10 @@ class MovieWatchlistApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        NotificationChannels.createAll(this)
         bootstrapGenres()
     }
 
-    /**
-     * Při prvním spuštění načte kompletní seznam žánrů z TMDB.
-     * Pokud žánry už v DB jsou, nic nedělá.
-     */
     private fun bootstrapGenres() {
         applicationScope.launch {
             try {

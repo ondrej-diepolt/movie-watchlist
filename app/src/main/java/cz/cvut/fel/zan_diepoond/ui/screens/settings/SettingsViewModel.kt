@@ -5,15 +5,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import cz.cvut.fel.zan_diepoond.data.preferences.UserPreferencesRepository
+import cz.cvut.fel.zan_diepoond.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/**
- * UI state pro Settings obrazovku.
- */
 data class SettingsUiState(
     val darkThemeEnabled: Boolean = false,
     val weeklyReminderEnabled: Boolean = false
@@ -21,13 +19,10 @@ data class SettingsUiState(
 
 /**
  * ViewModel pro Settings obrazovku.
- *
- * Kombinuje preferenece z UserPreferencesRepository do UiState.
- * Toggle funkce zapisují změny do DataStore - Flow emituje nové hodnoty
- * a UI se automaticky recomposuje.
  */
 class SettingsViewModel(
-    private val preferencesRepository: UserPreferencesRepository
+    private val preferencesRepository: UserPreferencesRepository,
+    private val reminderScheduler: ReminderScheduler
 ) : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> = combine(
@@ -52,14 +47,22 @@ class SettingsViewModel(
 
     fun setWeeklyReminder(enabled: Boolean) {
         viewModelScope.launch {
+            if (enabled) {
+                reminderScheduler.scheduleWeeklyReminder()
+            } else {
+                reminderScheduler.cancelWeeklyReminder()
+            }
             preferencesRepository.setWeeklyReminder(enabled)
         }
     }
 
     companion object {
-        fun provideFactory(preferencesRepository: UserPreferencesRepository) = viewModelFactory {
+        fun provideFactory(
+            preferencesRepository: UserPreferencesRepository,
+            reminderScheduler: ReminderScheduler
+        ) = viewModelFactory {
             initializer {
-                SettingsViewModel(preferencesRepository)
+                SettingsViewModel(preferencesRepository, reminderScheduler)
             }
         }
     }
