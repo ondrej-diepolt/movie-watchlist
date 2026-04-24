@@ -37,6 +37,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.res.stringResource
+import cz.cvut.fel.zan_diepoond.R
 import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
 import cz.cvut.fel.zan_diepoond.data.repository.SearchResult
 import cz.cvut.fel.zan_diepoond.ui.components.PosterImage
@@ -64,7 +66,7 @@ fun DiscoverScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(title = { Text("Discover") })
+            TopAppBar(title = { Text(stringResource(R.string.tab_discover)) })
         }
     ) { innerPadding ->
         DiscoverContent(
@@ -97,7 +99,7 @@ private fun DiscoverContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("Search TMDB movies...") },
+            placeholder = { Text(stringResource(R.string.discover_search_placeholder)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true
         )
@@ -112,11 +114,11 @@ private fun DiscoverContent(
                 uiState.errorMessage != null -> ErrorState(uiState.errorMessage)
 
                 uiState.query.length < 2 -> EmptyState(
-                    message = "Type at least 2 characters to search"
+                    message = stringResource(R.string.discover_hint_type_more)
                 )
 
                 uiState.results.isEmpty() -> EmptyState(
-                    message = "No results for \"${uiState.query}\""
+                    message = stringResource(R.string.discover_no_results, uiState.query)
                 )
 
                 else -> ResultsList(
@@ -174,7 +176,7 @@ private fun SearchResultCard(
         ) {
             PosterImage(
                 posterPath = result.movie.posterPath,
-                contentDescription = "Poster for ${result.movie.title}",
+                contentDescription = stringResource(R.string.cd_poster_for, result.movie.title),
                 modifier = Modifier.size(width = 60.dp, height = 90.dp)
             )
 
@@ -210,7 +212,7 @@ private fun SearchResultCard(
             IconButton(onClick = onAdd) {
                 Icon(
                     imageVector = Icons.Default.Add,
-                    contentDescription = "Add to watchlist",
+                    contentDescription = stringResource(R.string.cd_add_to_watchlist),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -237,7 +239,7 @@ private fun ErrorState(message: String, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Something went wrong",
+            text = stringResource(R.string.discover_error_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.error
         )

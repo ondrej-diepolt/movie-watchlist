@@ -4,6 +4,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import androidx.core.content.getSystemService
+import cz.cvut.fel.zan_diepoond.R
 
 /**
  * Definice notifikačních kanálů aplikace.
@@ -20,10 +21,10 @@ object NotificationChannels {
 
         val remindersChannel = NotificationChannel(
             CHANNEL_REMINDERS,
-            "Weekly reminders",
+            context.getString(R.string.notification_channel_reminders),
             NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
-            description = "Weekly reminders to keep your watchlist up to date"
+            description = context.getString(R.string.notification_channel_reminders_desc)
         }
 
         manager.createNotificationChannel(remindersChannel)

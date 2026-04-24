@@ -1,11 +1,13 @@
 package cz.cvut.fel.zan_diepoond.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Bookmarks
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
+import cz.cvut.fel.zan_diepoond.R
 
 /**
  * Definice navigačních destinací aplikace.
@@ -35,17 +37,17 @@ object Destinations {
  *
  * @param route navigační route (viz Destinations)
  * @param icon ikona z Material Icons
- * @param label text popisku pod ikonou
+ * @param labelRes string resource ID pro label (přeloží se v AppRoot přes stringResource)
  */
 enum class BottomTab(
     val route: String,
     val icon: ImageVector,
-    val label: String
+    @param:StringRes val labelRes: Int
 ) {
-    HOME(Destinations.HOME, Icons.Outlined.Home, "Home"),
-    WATCHLIST(Destinations.WATCHLIST, Icons.Outlined.Bookmarks, "Watchlist"),
-    DISCOVER(Destinations.DISCOVER, Icons.Outlined.Explore, "Discover"),
-    SETTINGS(Destinations.SETTINGS, Icons.Outlined.Settings, "Settings");
+    HOME(Destinations.HOME, Icons.Outlined.Home, R.string.tab_home),
+    WATCHLIST(Destinations.WATCHLIST, Icons.Outlined.Bookmarks, R.string.tab_watchlist),
+    DISCOVER(Destinations.DISCOVER, Icons.Outlined.Explore, R.string.tab_discover),
+    SETTINGS(Destinations.SETTINGS, Icons.Outlined.Settings, R.string.tab_settings);
 
     companion object {
         /**

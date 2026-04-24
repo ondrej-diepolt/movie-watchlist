@@ -35,12 +35,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
+import cz.cvut.fel.zan_diepoond.R
 import cz.cvut.fel.zan_diepoond.notifications.ReminderScheduler
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -91,7 +93,6 @@ fun SettingsScreen(
                     permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             } else {
-                // Android < 13 - permission je v manifestu, stačí zapnout
                 viewModel.setWeeklyReminder(true)
             }
         }
@@ -100,7 +101,7 @@ fun SettingsScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(title = { Text("Settings") })
+            TopAppBar(title = { Text(stringResource(R.string.tab_settings)) })
         }
     ) { innerPadding ->
         SettingsContent(
@@ -114,16 +115,11 @@ fun SettingsScreen(
     if (showPermissionDialog) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
-            title = { Text("Notifications permission required") },
-            text = {
-                Text(
-                    "Without notification permission, we can't send you weekly reminders. " +
-                            "You can enable it later in system settings."
-                )
-            },
+            title = { Text(stringResource(R.string.permission_dialog_title)) },
+            text = { Text(stringResource(R.string.permission_dialog_message)) },
             confirmButton = {
                 TextButton(onClick = { showPermissionDialog = false }) {
-                    Text("OK")
+                    Text(stringResource(R.string.action_ok))
                 }
             }
         )
@@ -146,23 +142,23 @@ private fun SettingsContent(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Preferences",
+            text = stringResource(R.string.settings_section_preferences),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
 
         SettingToggleRow(
             icon = Icons.Outlined.Notifications,
-            title = "Weekly reminder",
-            subtitle = "Remind me every week to update my watchlist",
+            title = stringResource(R.string.settings_reminder_title),
+            subtitle = stringResource(R.string.settings_reminder_subtitle),
             checked = uiState.weeklyReminderEnabled,
             onCheckedChange = onReminderChange
         )
 
         SettingToggleRow(
             icon = Icons.Outlined.DarkMode,
-            title = "Dark theme",
-            subtitle = "Switch between light and dark visual styles",
+            title = stringResource(R.string.settings_dark_theme_title),
+            subtitle = stringResource(R.string.settings_dark_theme_subtitle),
             checked = uiState.darkThemeEnabled,
             onCheckedChange = onDarkThemeChange
         )

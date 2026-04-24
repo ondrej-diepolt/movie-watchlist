@@ -1,3 +1,92 @@
 <resources>
+    <!-- App -->
     <string name="app_name">Movie Watchlist</string>
+
+    <!-- Common -->
+    <string name="cd_back">Back</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_cancel">Cancel</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_add_to_watchlist">Add to watchlist</string>
+    <string name="cd_poster_for">Poster for %1$s</string>
+    <string name="cd_star">Star %1$d of 5</string>
+
+    <string name="action_cancel">Cancel</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_ok">OK</string>
+
+    <!-- Navigation / Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_watchlist">Watchlist</string>
+    <string name="tab_discover">Discover</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Home screen -->
+    <string name="home_title_your_watchlist">Your Watchlist</string>
+    <string name="home_stat_total">Total movies</string>
+    <string name="home_stat_want_to_watch">Want to watch</string>
+    <string name="home_stat_watching">Watching</string>
+    <string name="home_stat_watched">Watched</string>
+
+    <!-- Watchlist screen -->
+    <string name="watchlist_search_placeholder">Search movies…</string>
+    <string name="watchlist_filter_all">All</string>
+    <string name="watchlist_filter_want_to_watch">Want to watch</string>
+    <string name="watchlist_filter_watching">Watching</string>
+    <string name="watchlist_filter_watched">Watched</string>
+    <string name="watchlist_empty_search">No movies match your search</string>
+    <string name="watchlist_empty_category">No movies in this category</string>
+    <string name="watchlist_empty_default">Your watchlist is empty.\nAdd movies from the Discover screen.</string>
+
+    <!-- Watchlist multi-select -->
+    <string name="selection_count">%1$d selected</string>
+    <string name="cd_cancel_selection">Cancel selection</string>
+    <string name="cd_delete_selected">Delete selected</string>
+    <string name="dialog_remove_title">Remove movies?</string>
+    <plurals name="dialog_remove_message">
+        <item quantity="one">Remove %d movie from your watchlist?</item>
+        <item quantity="other">Remove %d movies from your watchlist?</item>
+    </plurals>
+
+    <!-- Discover screen -->
+    <string name="discover_search_placeholder">Search TMDB movies…</string>
+    <string name="discover_hint_type_more">Type at least 2 characters to search</string>
+    <string name="discover_no_results">No results for "%1$s"</string>
+    <string name="discover_error_title">Something went wrong</string>
+
+    <!-- Movie detail -->
+    <string name="detail_title_fallback">Details</string>
+    <string name="detail_not_found">Movie not found</string>
+    <string name="cd_remove_from_watchlist">Remove from watchlist</string>
+    <string name="detail_section_overview">Overview</string>
+    <string name="detail_section_journal">Curator\'s Journal</string>
+    <string name="detail_label_rating">Your rating</string>
+    <string name="detail_label_status">Viewing status</string>
+    <string name="detail_label_review">Personal review</string>
+    <string name="detail_review_placeholder">Write your thoughts about this movie…</string>
+    <string name="detail_action_update_journal">Update Journal Entry</string>
+    <string name="detail_not_in_watchlist">This movie is not in your watchlist yet.</string>
+
+    <!-- Watch status display names -->
+    <string name="status_want_to_watch">Want to watch</string>
+    <string name="status_watching">Watching</string>
+    <string name="status_watched">Watched</string>
+
+    <!-- Settings screen -->
+    <string name="settings_section_preferences">Preferences</string>
+    <string name="settings_reminder_title">Weekly reminder</string>
+    <string name="settings_reminder_subtitle">Remind me every week to update my watchlist</string>
+    <string name="settings_dark_theme_title">Dark theme</string>
+    <string name="settings_dark_theme_subtitle">Switch between light and dark visual styles</string>
+
+    <!-- Permission dialog -->
+    <string name="permission_dialog_title">Notifications permission required</string>
+    <string name="permission_dialog_message">Without notification permission, we can\'t send you weekly reminders. You can enable it later in system settings.</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders">Weekly reminders</string>
+    <string name="notification_channel_reminders_desc">Weekly reminders to keep your watchlist up to date</string>
+    <string name="notification_reminder_title">Movie Watchlist</string>
+    <string name="notification_reminder_text">Time to update your watchlist!</string>
+    <string name="notification_reminder_big_text">What did you watch this week? Tap to rate your recent movies or discover something new to watch.</string>
 </resources>

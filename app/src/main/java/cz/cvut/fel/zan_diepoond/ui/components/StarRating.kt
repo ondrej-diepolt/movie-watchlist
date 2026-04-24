@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cz.cvut.fel.zan_diepoond.ui.theme.MovieWatchlistTheme
+import androidx.compose.ui.res.stringResource
+import cz.cvut.fel.zan_diepoond.R
 
 /**
  * Zobrazení hodnocení 0-5 hvězd.
@@ -49,7 +51,7 @@ fun StarRating(
 
             Icon(
                 imageVector = if (filled) Icons.Default.Star else Icons.Outlined.StarBorder,
-                contentDescription = "Star $i of 5",
+                contentDescription = stringResource(R.string.cd_star, i),
                 tint = if (filled) MaterialTheme.colorScheme.primary
                 else MaterialTheme.colorScheme.outline,
                 modifier = starModifier

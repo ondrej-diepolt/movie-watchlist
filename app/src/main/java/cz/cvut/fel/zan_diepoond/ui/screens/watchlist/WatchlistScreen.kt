@@ -42,6 +42,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import cz.cvut.fel.zan_diepoond.R
 import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
 import cz.cvut.fel.zan_diepoond.data.local.entity.MovieWithGenresAndEntry
 import cz.cvut.fel.zan_diepoond.data.local.entity.WatchStatus
@@ -80,7 +83,7 @@ fun WatchlistScreen(
                     onDelete = { showDeleteDialog = true }
                 )
             } else {
-                TopAppBar(title = { Text("Watchlist") })
+                TopAppBar(title = { Text(stringResource(R.string.tab_watchlist)) })
             }
         }
     ) { innerPadding ->
@@ -125,12 +128,12 @@ private fun SelectionTopBar(
     onDelete: () -> Unit
 ) {
     TopAppBar(
-        title = { Text("$selectedCount selected") },
+        title = { Text(stringResource(R.string.selection_count, selectedCount)) },
         navigationIcon = {
             IconButton(onClick = onCancel) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Cancel selection"
+                    contentDescription = stringResource(R.string.cd_cancel_selection)
                 )
             }
         },
@@ -138,7 +141,7 @@ private fun SelectionTopBar(
             IconButton(onClick = onDelete) {
                 Icon(
                     imageVector = Icons.Default.Delete,
-                    contentDescription = "Delete selected"
+                    contentDescription = stringResource(R.string.cd_delete_selected)
                 )
             }
         },
@@ -159,21 +162,18 @@ private fun DeleteConfirmationDialog(
 ) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Remove movies?") },
+        title = { Text(stringResource(R.string.dialog_remove_title)) },
         text = {
-            Text(
-                if (count == 1) "Remove 1 movie from your watchlist?"
-                else "Remove $count movies from your watchlist?"
-            )
+            Text(pluralStringResource(R.plurals.dialog_remove_message, count, count))
         },
         confirmButton = {
             androidx.compose.material3.TextButton(onClick = onConfirm) {
-                Text("Remove")
+                Text(stringResource(R.string.action_remove))
             }
         },
         dismissButton = {
             androidx.compose.material3.TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.action_cancel))
             }
         }
     )
@@ -201,7 +201,7 @@ private fun WatchlistContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
-            placeholder = { Text("Search movies...") },
+            placeholder = { Text(stringResource(R.string.watchlist_search_placeholder)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true
         )
@@ -250,28 +250,28 @@ private fun FilterChipsRow(
             FilterChip(
                 selected = activeFilter == null,
                 onClick = { onFilterChange(null) },
-                label = { Text("All") }
+                label = { Text(stringResource(R.string.watchlist_filter_all)) }
             )
         }
         item {
             FilterChip(
                 selected = activeFilter == WatchStatus.WANT_TO_WATCH,
                 onClick = { onFilterChange(WatchStatus.WANT_TO_WATCH) },
-                label = { Text("Want to watch") }
+                label = { Text(stringResource(R.string.watchlist_filter_want_to_watch)) }
             )
         }
         item {
             FilterChip(
                 selected = activeFilter == WatchStatus.WATCHING,
                 onClick = { onFilterChange(WatchStatus.WATCHING) },
-                label = { Text("Watching") }
+                label = { Text(stringResource(R.string.watchlist_filter_watching)) }
             )
         }
         item {
             FilterChip(
                 selected = activeFilter == WatchStatus.WATCHED,
                 onClick = { onFilterChange(WatchStatus.WATCHED) },
-                label = { Text("Watched") }
+                label = { Text(stringResource(R.string.watchlist_filter_watched)) }
             )
         }
     }
@@ -321,9 +321,9 @@ private fun EmptyState(
     modifier: Modifier = Modifier
 ) {
     val message = when {
-        hasSearch -> "No movies match your search"
-        hasFilter -> "No movies in this category"
-        else -> "Your watchlist is empty.\nAdd movies from Home screen."
+        hasSearch -> stringResource(R.string.watchlist_empty_search)
+        hasFilter -> stringResource(R.string.watchlist_empty_category)
+        else -> stringResource(R.string.watchlist_empty_default)
     }
 
     Text(

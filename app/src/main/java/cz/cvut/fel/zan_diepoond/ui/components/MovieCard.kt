@@ -21,6 +21,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import cz.cvut.fel.zan_diepoond.ui.theme.MovieWatchlistTheme
+import androidx.compose.ui.res.stringResource
+import cz.cvut.fel.zan_diepoond.R
 
 /**
  * Karta filmu pro seznamové zobrazení.
@@ -70,7 +72,7 @@ fun MovieCard(
 
             PosterImage(
                 posterPath = posterPath,
-                contentDescription = "Poster for $title",
+                contentDescription = stringResource(R.string.cd_poster_for, title),
                 modifier = Modifier.size(width = 60.dp, height = 90.dp)
             )
 

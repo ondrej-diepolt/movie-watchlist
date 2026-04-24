@@ -45,11 +45,10 @@ class ReminderReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_REMINDERS)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Movie Watchlist")
-            .setContentText("Time to update your watchlist!")
+            .setContentTitle(context.getString(R.string.notification_reminder_title))
+            .setContentText(context.getString(R.string.notification_reminder_text))
             .setStyle(NotificationCompat.BigTextStyle().bigText(
-                "What did you watch this week? Tap to rate your recent movies " +
-                        "or discover something new to watch."
+                context.getString(R.string.notification_reminder_big_text)
             ))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(contentIntent)

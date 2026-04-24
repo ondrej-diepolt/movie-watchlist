@@ -45,6 +45,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.res.stringResource
+import cz.cvut.fel.zan_diepoond.R
 import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
 import cz.cvut.fel.zan_diepoond.data.local.entity.GenreEntity
 import cz.cvut.fel.zan_diepoond.data.local.entity.WatchStatus
@@ -76,12 +78,12 @@ fun MovieDetailScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(uiState.movie?.movie?.title ?: "Details") },
+                title = { Text(uiState.movie?.movie?.title ?: stringResource(R.string.detail_title_fallback)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(R.string.cd_back)
                         )
                     }
                 },
@@ -93,7 +95,7 @@ fun MovieDetailScreen(
                         }) {
                             Icon(
                                 imageVector = Icons.Default.Delete,
-                                contentDescription = "Remove from watchlist"
+                                contentDescription = stringResource(R.string.cd_remove_from_watchlist)
                             )
                         }
                     }
@@ -143,7 +145,7 @@ private fun NotFoundState(contentPadding: PaddingValues) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Movie not found",
+            text = stringResource(R.string.detail_not_found),
             style = MaterialTheme.typography.bodyLarge
         )
     }
@@ -171,7 +173,7 @@ private fun MovieDetailContent(
         Row(verticalAlignment = Alignment.Top) {
             PosterImage(
                 posterPath = movie.posterPath,
-                contentDescription = "Poster for ${movie.title}",
+                contentDescription = stringResource(R.string.cd_poster_for, movie.title),
                 modifier = Modifier.size(width = 120.dp, height = 180.dp)
             )
 
@@ -209,7 +211,7 @@ private fun MovieDetailContent(
         // Overview
         if (movie.overview.isNotBlank()) {
             Text(
-                text = "Overview",
+                text = stringResource(R.string.detail_section_overview),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -228,7 +230,7 @@ private fun MovieDetailContent(
             )
         } else {
             Text(
-                text = "This movie is not in your watchlist yet.",
+                text = stringResource(R.string.detail_not_in_watchlist),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -258,14 +260,14 @@ private fun JournalSection(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(
-            text = "Curator's Journal",
+            text = stringResource(R.string.detail_section_journal),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold
         )
 
         // Rating
         Text(
-            text = "Your rating",
+            text = stringResource(R.string.detail_label_rating),
             style = MaterialTheme.typography.labelMedium
         )
         StarRating(
@@ -276,7 +278,7 @@ private fun JournalSection(
 
         // Status dropdown
         Text(
-            text = "Viewing status",
+            text = stringResource(R.string.detail_label_status),
             style = MaterialTheme.typography.labelMedium
         )
         ExposedDropdownMenuBox(
@@ -284,7 +286,7 @@ private fun JournalSection(
             onExpandedChange = { statusExpanded = !statusExpanded }
         ) {
             OutlinedTextField(
-                value = entry.status.toDisplayName(),
+                value = entry.status.displayName(),
                 onValueChange = {},
                 readOnly = true,
                 trailingIcon = { Icon(Icons.Default.ArrowDropDown, null) },
@@ -298,7 +300,7 @@ private fun JournalSection(
             ) {
                 WatchStatus.entries.forEach { status ->
                     DropdownMenuItem(
-                        text = { Text(status.toDisplayName()) },
+                        text = { Text(status.displayName()) },
                         onClick = {
                             onStatusChange(status)
                             statusExpanded = false
@@ -310,7 +312,7 @@ private fun JournalSection(
 
         // Review text
         Text(
-            text = "Personal review",
+            text = stringResource(R.string.detail_label_review),
             style = MaterialTheme.typography.labelMedium
         )
         OutlinedTextField(
@@ -319,7 +321,7 @@ private fun JournalSection(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(120.dp),
-            placeholder = { Text("Write your thoughts about this movie...") }
+            placeholder = { Text(stringResource(R.string.detail_review_placeholder)) }
         )
 
         // Save button
@@ -327,14 +329,15 @@ private fun JournalSection(
             onClick = { onSaveJournal(editedRating, editedReview) },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Update Journal Entry")
+            Text(stringResource(R.string.detail_action_update_journal))
         }
     }
 }
 
-/** Friendly name pro WatchStatus enum. */
-private fun WatchStatus.toDisplayName(): String = when (this) {
-    WatchStatus.WANT_TO_WATCH -> "Want to watch"
-    WatchStatus.WATCHING -> "Watching"
-    WatchStatus.WATCHED -> "Watched"
+/** Friendly name pro WatchStatus enum - jako @Composable extension. */
+@Composable
+private fun WatchStatus.displayName(): String = when (this) {
+    WatchStatus.WANT_TO_WATCH -> stringResource(R.string.status_want_to_watch)
+    WatchStatus.WATCHING -> stringResource(R.string.status_watching)
+    WatchStatus.WATCHED -> stringResource(R.string.status_watched)
 }

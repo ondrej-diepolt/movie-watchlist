@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
+import androidx.compose.ui.res.stringResource
+import cz.cvut.fel.zan_diepoond.R
 
 /**
  * Home obrazovka - statistiky watchlistu.
@@ -48,7 +50,7 @@ fun HomeScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(title = { Text("Home") })
+            TopAppBar(title = { Text(stringResource(R.string.tab_home)) })
         }
     ) { innerPadding ->
         HomeContent(
@@ -72,14 +74,14 @@ private fun HomeContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Your Watchlist",
+            text = stringResource(R.string.home_title_your_watchlist),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
 
         // Celkový počet
         StatCard(
-            label = "Total movies",
+            label = stringResource(R.string.home_stat_total),
             count = uiState.totalCount,
             isPrimary = true
         )
@@ -90,17 +92,17 @@ private fun HomeContent(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             StatCard(
-                label = "Want to watch",
+                label = stringResource(R.string.home_stat_want_to_watch),
                 count = uiState.wantToWatchCount,
                 modifier = Modifier.weight(1f)
             )
             StatCard(
-                label = "Watching",
+                label = stringResource(R.string.home_stat_watching),
                 count = uiState.watchingCount,
                 modifier = Modifier.weight(1f)
             )
             StatCard(
-                label = "Watched",
+                label = stringResource(R.string.home_stat_watched),
                 count = uiState.watchedCount,
                 modifier = Modifier.weight(1f)
             )
