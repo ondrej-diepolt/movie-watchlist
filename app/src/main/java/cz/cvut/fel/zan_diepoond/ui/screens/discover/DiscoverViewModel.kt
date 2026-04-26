@@ -6,7 +6,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import cz.cvut.fel.zan_diepoond.data.local.entity.MovieEntity
 import cz.cvut.fel.zan_diepoond.data.repository.MovieRepository
 import cz.cvut.fel.zan_diepoond.data.repository.SearchResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -27,14 +27,11 @@ import kotlinx.coroutines.launch
 data class DiscoverUiState(
     val query: String = "",
     val results: List<SearchResult> = emptyList(),
+    val watchlistedIds: Set<Int> = emptySet(),
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
 
-/**
- * ViewModel pro Discover obrazovku.
- *
- */
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class DiscoverViewModel(
     private val repository: MovieRepository,
@@ -71,15 +68,17 @@ class DiscoverViewModel(
             initialValue = emptyList()
         )
 
-    val uiState: StateFlow<DiscoverUiState> = kotlinx.coroutines.flow.combine(
+    val uiState: StateFlow<DiscoverUiState> = combine(
         queryFlow,
         resultsFlow,
+        repository.observeWatchlistedIds(),
         _isLoading.asStateFlow(),
         _errorMessage.asStateFlow()
-    ) { query, results, loading, error ->
+    ) { query, results, watchlistedIds, loading, error ->
         DiscoverUiState(
             query = query,
             results = results,
+            watchlistedIds = watchlistedIds,
             isLoading = loading,
             errorMessage = error
         )
@@ -88,10 +87,6 @@ class DiscoverViewModel(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = DiscoverUiState()
     )
-
-    // ==========================================
-    // UI ACTIONS
-    // ==========================================
 
     fun setQuery(query: String) {
         savedStateHandle[QUERY_KEY] = query

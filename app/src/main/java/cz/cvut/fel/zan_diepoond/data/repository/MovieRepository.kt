@@ -14,6 +14,7 @@ import cz.cvut.fel.zan_diepoond.data.remote.toMovieEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.map
 
 /**
  * Repository pro filmy, watchlist a žánry.
@@ -54,6 +55,10 @@ class MovieRepository(
 
     fun observeAllGenres(): Flow<List<GenreEntity>> =
         genreDao.observeAll()
+
+    fun observeWatchlistedIds(): Flow<Set<Int>> =
+        watchlistDao.observeAllWatchlisted()
+            .map { items -> items.map { it.movie.id }.toSet() }
 
     // ==========================================
     // LOCAL WRITE OPERATIONS

@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,15 +32,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.ui.res.stringResource
-import cz.cvut.fel.zan_diepoond.R
 import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
+import cz.cvut.fel.zan_diepoond.R
 import cz.cvut.fel.zan_diepoond.data.repository.SearchResult
 import cz.cvut.fel.zan_diepoond.ui.components.PosterImage
 
@@ -123,6 +124,7 @@ private fun DiscoverContent(
 
                 else -> ResultsList(
                     results = uiState.results,
+                    watchlistedIds = uiState.watchlistedIds,
                     onMovieClick = onMovieClick,
                     onAddClick = onAddToWatchlist
                 )
@@ -134,6 +136,7 @@ private fun DiscoverContent(
 @Composable
 private fun ResultsList(
     results: List<SearchResult>,
+    watchlistedIds: Set<Int>,
     onMovieClick: (Int) -> Unit,
     onAddClick: (SearchResult) -> Unit,
     modifier: Modifier = Modifier
@@ -149,6 +152,7 @@ private fun ResultsList(
         ) { result ->
             SearchResultCard(
                 result = result,
+                isInWatchlist = result.movie.id in watchlistedIds,
                 onClick = { onMovieClick(result.movie.id) },
                 onAdd = { onAddClick(result) }
             )
@@ -156,12 +160,10 @@ private fun ResultsList(
     }
 }
 
-/**
- * Karta filmu ve výsledcích - poster, title, year + tlačítko "+" pro watchlist.
- */
 @Composable
 private fun SearchResultCard(
     result: SearchResult,
+    isInWatchlist: Boolean,
     onClick: () -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier
@@ -209,12 +211,21 @@ private fun SearchResultCard(
                 }
             }
 
-            IconButton(onClick = onAdd) {
+            if (isInWatchlist) {
                 Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = stringResource(R.string.cd_add_to_watchlist),
-                    tint = MaterialTheme.colorScheme.primary
+                    imageVector = Icons.Default.Check,
+                    contentDescription = stringResource(R.string.cd_already_in_watchlist),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(12.dp)
                 )
+            } else {
+                IconButton(onClick = onAdd) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = stringResource(R.string.cd_add_to_watchlist),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
     }

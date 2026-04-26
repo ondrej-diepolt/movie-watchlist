@@ -8,6 +8,7 @@
     <string name="cd_cancel">Cancel</string>
     <string name="cd_delete">Delete</string>
     <string name="cd_add_to_watchlist">Add to watchlist</string>
+    <string name="cd_already_in_watchlist">Already in watchlist</string>
     <string name="cd_poster_for">Poster for %1$s</string>
     <string name="cd_star">Star %1$d of 5</string>
 
