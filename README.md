@@ -1,93 +1,151 @@
-# ZAN-diepoond
+# Movie Watchlist
 
+Semestrální projekt pro předmět **Základy Androidu (B0B39ZAN)** na FEL ČVUT.
 
+Android aplikace pro správu osobního seznamu filmů. Uživatel může vyhledávat filmy v katalogu TMDB, přidávat je do watchlistu, sledovat jejich stav (Want to watch / Watching / Watched), hodnotit hvězdičkami a psát osobní recenze.
 
-## Getting started
+**Autor:** diepoond
+**Repozitář:** `https://gitlab.fel.cvut.cz/diepoond/zan-diepoond`
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Funkce aplikace
 
-## Add your files
+- **Home** — přehled statistik (počty filmů podle stavu sledování)
+- **Watchlist** — osobní seznam filmů s filtrováním podle stavu, vyhledáváním a hromadným mazáním (multi-select s long-press)
+- **Discover** — vyhledávání filmů přes TMDB API
+- **Movie Detail** — detail filmu, editace osobní recenze (status, hvězdičky, text)
+- **Settings** — přepínání světlého/tmavého tématu, týdenní připomínky
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+---
+
+## Technologický stack
+
+| Vrstva | Technologie |
+|---|---|
+| Jazyk | Kotlin 2.0.21 |
+| UI | Jetpack Compose + Material 3 |
+| Architektura | MVVM + Repository, manuální Dependency Injection |
+| Navigace | Navigation Compose |
+| Lokální data | Room 2.7.0-alpha11 |
+| Síťová komunikace | Retrofit 2.11 + Moshi |
+| Načítání obrázků | Coil 2.7 |
+| Persistence preferencí | DataStore Preferences 1.1 |
+| Notifikace | AlarmManager + NotificationCompat |
+| Asynchronní operace | Kotlin Coroutines + Flow / StateFlow |
+| Build | Gradle + AGP 9.0.1 + KSP |
+| minSdk / targetSdk | 26 / 35 |
+
+---
+
+## Architektura
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.fel.cvut.cz/diepoond/zan-diepoond.git
-git branch -M main
-git push -uf origin main
+UI (Compose)
+   ↓ observuje state
+ViewModel (StateFlow)
+   ↓ volá API
+Repository
+   ↓                ↓
+Room DB        Retrofit (TMDB)
 ```
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://gitlab.fel.cvut.cz/diepoond/zan-diepoond/-/settings/integrations)
+## Datový model
 
-## Collaborate with your team
+Aplikace pracuje se čtyřmi entitami v Room databázi:
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- **MovieEntity** — film (TMDB ID jako PK)
+- **WatchlistEntryEntity** — uživatelský záznam (status, rating, review, timestamp)
+- **GenreEntity** — filmový žánr
+- **MovieGenreCrossRef** — junction tabulka pro M:N vazbu
 
-## Test and Deploy
+Detailní popis viz `docs/application-description.md`.
 
-Use the built-in continuous integration in GitLab.
+---
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+## Struktura projektu
 
-***
+```
+app/src/main/java/cz/cvut/fel/zan_diepoond/
+├── data/
+│   ├── local/           # Room (entity, DAOs, AppDatabase, TypeConverters)
+│   ├── remote/          # Retrofit API + DTOs + mappers
+│   ├── repository/      # MovieRepository
+│   └── preferences/     # UserPreferencesRepository (DataStore)
+├── di/                  # AppContainer (manuální DI)
+├── notifications/       # AlarmManager scheduler + BroadcastReceiver
+├── ui/
+│   ├── components/      # Reusable composables (MovieCard, StarRating, PosterImage)
+│   ├── navigation/      # AppRoot + Destinations
+│   ├── screens/
+│   │   ├── home/
+│   │   ├── watchlist/
+│   │   ├── discover/
+│   │   ├── detail/
+│   │   └── settings/
+│   └── theme/
+├── MovieWatchlistApp.kt # Application class (DI bootstrap)
+└── MainActivity.kt
+```
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Spuštění projektu
 
-## Suggestions for a good README
+### Požadavky
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- Android Studio Otter (2024.3) nebo novější
+- JDK 17
+- Android device / emulátor s API 26+
+- TMDB API klíč (zdarma na [themoviedb.org](https://www.themoviedb.org/settings/api))
 
-## Name
-Choose a self-explaining name for your project.
+### Instalace
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+1. Naklonování repozitáře:
+```bash
+   git clone https://gitlab.fel.cvut.cz/diepoond/zan-diepoond.git
+   cd zan-diepoond
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+2. Otevři projekt v Android Studiu (File → Open → vybrat složku)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+3. Vytvoř/uprav soubor `local.properties` v rootu projektu a přidej TMDB API klíč:
+```properties
+   sdk.dir=C\:\\path\\to\\Android\\Sdk
+   TMDB_API_KEY=tvuj_api_klic_zde
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+4. Sync Gradle (klikni "Sync Now")
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+5. Spusť konfiguraci `app` na emulátoru či zařízení (▶ tlačítko)
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+---
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### Bonus features nad rozsah zadání A1-A5
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+- Plakáty filmů z TMDB stahovány přes Coil s memory + disk cache
+- Multi-select mode s kontextovou TopAppBar
+- Plurals resource pro správné množné číslo v dialogech
+- Content descriptions na všech ikonách (accessibility)
+- Debounced search (500 ms) v Discover - úspora API requestů
+- Graceful degradation při chybě sítě (loading + error states)
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+---
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+## Externí API
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Aplikace používá [The Movie Database (TMDB) API](https://developer.themoviedb.org/docs):
 
-## License
-For open source projects, say how it is licensed.
+- `GET /search/movie` — vyhledávání filmů
+- `GET /movie/{id}` — detail filmu
+- `GET /genre/movie/list` — seznam žánrů (bootstrap při prvním spuštění)
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+API klíč je injektován z `local.properties` přes BuildConfig (není v gitu).
+
+---
+
+## Licence
+
+Projekt vznikl pro studijní účely v rámci předmětu ZAN na FEL ČVUT.
