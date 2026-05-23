@@ -3,6 +3,7 @@ package cz.cvut.fel.zan_diepoond.ui.screens.settings
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -63,10 +65,21 @@ fun SettingsScreen(
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Permission state
+    // Permission dialog state
     var showPermissionDialog by remember { mutableStateOf(false) }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
+    // Naplánuje test notifikaci a dá uživateli vědět Toastem.
+    val fireTest: () -> Unit = {
+        viewModel.sendTestNotification()
+        Toast.makeText(
+            context,
+            context.getString(R.string.settings_test_notification_scheduled),
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    // Launcher pro oprávnění při zapínání týdenní připomínky.
+    val reminderPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
@@ -76,7 +89,18 @@ fun SettingsScreen(
         }
     }
 
-    // Handler pro reminder toggle - zkontroluje permission před zapnutím
+    // Samostatný launcher pro test tlačítko - po udělení pošle test, ne reminder.
+    val testPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            fireTest()
+        } else {
+            showPermissionDialog = true
+        }
+    }
+
+    // Toggle týdenní připomínky - před zapnutím zkontroluje oprávnění.
     val onReminderToggle: (Boolean) -> Unit = { enabled ->
         if (!enabled) {
             viewModel.setWeeklyReminder(false)
@@ -90,11 +114,29 @@ fun SettingsScreen(
                 if (hasPermission) {
                     viewModel.setWeeklyReminder(true)
                 } else {
-                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    reminderPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             } else {
                 viewModel.setWeeklyReminder(true)
             }
+        }
+    }
+
+    // Test tlačítko - taky potřebuje oprávnění, aby se notifikace zobrazila.
+    val onSendTest: () -> Unit = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (hasPermission) {
+                fireTest()
+            } else {
+                testPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            fireTest()
         }
     }
 
@@ -108,6 +150,7 @@ fun SettingsScreen(
             uiState = uiState,
             onDarkThemeChange = viewModel::setDarkTheme,
             onReminderChange = onReminderToggle,
+            onSendTest = onSendTest,
             contentPadding = innerPadding
         )
     }
@@ -131,6 +174,7 @@ private fun SettingsContent(
     uiState: SettingsUiState,
     onDarkThemeChange: (Boolean) -> Unit,
     onReminderChange: (Boolean) -> Unit,
+    onSendTest: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
@@ -162,6 +206,14 @@ private fun SettingsContent(
             checked = uiState.darkThemeEnabled,
             onCheckedChange = onDarkThemeChange
         )
+
+        // Test notifikace - jednorázová notifikace cca za 10 s.
+        Button(
+            onClick = onSendTest,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.settings_test_notification))
+        }
     }
 }
 

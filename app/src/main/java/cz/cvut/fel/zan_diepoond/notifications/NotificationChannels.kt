@@ -22,7 +22,7 @@ object NotificationChannels {
         val remindersChannel = NotificationChannel(
             CHANNEL_REMINDERS,
             context.getString(R.string.notification_channel_reminders),
-            NotificationManager.IMPORTANCE_DEFAULT
+            NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = context.getString(R.string.notification_channel_reminders_desc)
         }

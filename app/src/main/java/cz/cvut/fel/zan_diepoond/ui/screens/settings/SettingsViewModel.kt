@@ -56,6 +56,14 @@ class SettingsViewModel(
         }
     }
 
+    /**
+     * Naplánuje jednorázovou testovací notifikaci (~10 s).
+     * Slouží k předvedení notifikace na prezentaci.
+     */
+    fun sendTestNotification() {
+        reminderScheduler.scheduleTestReminder()
+    }
+
     companion object {
         fun provideFactory(
             preferencesRepository: UserPreferencesRepository,

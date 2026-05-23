@@ -80,6 +80,8 @@
     <string name="settings_reminder_subtitle">Remind me every week to update my watchlist</string>
     <string name="settings_dark_theme_title">Dark theme</string>
     <string name="settings_dark_theme_subtitle">Switch between light and dark visual styles</string>
+    <string name="settings_test_notification">Send test notification</string>
+    <string name="settings_test_notification_scheduled">Test notification will arrive in about 10 seconds</string>
 
     <!-- Permission dialog -->
     <string name="permission_dialog_title">Notifications permission required</string>

@@ -44,13 +44,13 @@ class ReminderReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, NotificationChannels.CHANNEL_REMINDERS)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.notification_reminder_title))
             .setContentText(context.getString(R.string.notification_reminder_text))
             .setStyle(NotificationCompat.BigTextStyle().bigText(
                 context.getString(R.string.notification_reminder_big_text)
             ))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(contentIntent)
             .setAutoCancel(true)
             .build()
