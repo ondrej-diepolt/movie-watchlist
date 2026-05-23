@@ -23,7 +23,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,7 +31,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -42,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -49,6 +48,7 @@ import androidx.compose.ui.res.stringResource
 import cz.cvut.fel.zan_diepoond.R
 import cz.cvut.fel.zan_diepoond.MovieWatchlistApp
 import cz.cvut.fel.zan_diepoond.data.local.entity.GenreEntity
+import cz.cvut.fel.zan_diepoond.data.local.entity.MovieEntity
 import cz.cvut.fel.zan_diepoond.data.local.entity.WatchStatus
 import cz.cvut.fel.zan_diepoond.data.local.entity.WatchlistEntryEntity
 import cz.cvut.fel.zan_diepoond.ui.components.PosterImage
@@ -56,6 +56,9 @@ import cz.cvut.fel.zan_diepoond.ui.components.StarRating
 
 /**
  * Detail filmu - zobrazení a editace uživatelské recenze.
+ *
+ * Film se bere z lokální DB. Pokud v DB není (otevřeno z Discoveru),
+ * ViewModel ho sám dotáhne z TMDB - viz MovieDetailViewModel.
  *
  * @param onBack callback pro navigaci zpět
  */
@@ -107,6 +110,14 @@ fun MovieDetailScreen(
             uiState.isLoading -> {
                 LoadingState(innerPadding)
             }
+            // Film není v DB a síťový dotah selhal -> chyba s možností opakování.
+            uiState.movie == null && uiState.errorMessage != null -> {
+                ErrorWithRetryState(
+                    contentPadding = innerPadding,
+                    message = uiState.errorMessage!!,
+                    onRetry = viewModel::retry
+                )
+            }
             uiState.movie == null -> {
                 NotFoundState(innerPadding)
             }
@@ -151,9 +162,42 @@ private fun NotFoundState(contentPadding: PaddingValues) {
     }
 }
 
+/**
+ * Chybový stav s tlačítkem Retry - když selhal síťový dotah detailu.
+ */
+@Composable
+private fun ErrorWithRetryState(
+    contentPadding: PaddingValues,
+    message: String,
+    onRetry: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
+    ) {
+        Text(
+            text = stringResource(R.string.discover_error_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.error
+        )
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center
+        )
+        Button(onClick = onRetry) {
+            Text(stringResource(R.string.action_retry))
+        }
+    }
+}
+
 @Composable
 private fun MovieDetailContent(
-    movie: cz.cvut.fel.zan_diepoond.data.local.entity.MovieEntity,
+    movie: MovieEntity,
     genres: List<GenreEntity>,
     watchlistEntry: WatchlistEntryEntity?,
     onStatusChange: (WatchStatus) -> Unit,

@@ -60,6 +60,18 @@ class MovieRepository(
         watchlistDao.observeAllWatchlisted()
             .map { items -> items.map { it.movie.id }.toSet() }
 
+    /**
+     * Jednorázové (ne-reaktivní) načtení filmu z lokální DB.
+     * Vrací null, pokud film v DB ještě není.
+     *
+     * Používá MovieDetailViewModel k rozhodnutí, jestli je potřeba
+     * detail dotáhnout ze sítě.
+     */
+    suspend fun getMovieOnce(movieId: Int): MovieWithGenresAndEntry? =
+        withContext(Dispatchers.IO) {
+            movieDao.getMovie(movieId)
+        }
+
     // ==========================================
     // LOCAL WRITE OPERATIONS
     // ==========================================
@@ -141,11 +153,19 @@ class MovieRepository(
 
     /**
      * Načte detail filmu z TMDB a uloží jej do lokální DB.
+     *
+     * Detail endpoint vrací žánry jako plné objekty {id, name}, takže je
+     * uložíme do tabulky genres DŘÍV než vazby v movie_genre. Jinak by
+     * selhal foreign key constraint (movie_genre.genreId -> genres.id) -
+     * třeba když se aplikace spustila bez sítě a bootstrap žánrů selhal.
      */
     suspend fun fetchAndStoreMovie(movieId: Int): Result<MovieEntity> =
         withContext(Dispatchers.IO) {
             runCatching {
                 val dto = tmdbApi.getMovieDetail(movieId)
+
+                genreDao.upsertAll(dto.genres.map { it.toGenreEntity() })
+
                 val entity = dto.toMovieEntity()
                 val genreIds = dto.genres.map { it.id }
                 movieDao.upsertMovieWithGenres(entity, genreIds)
