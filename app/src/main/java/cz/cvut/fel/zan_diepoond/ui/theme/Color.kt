@@ -42,8 +42,8 @@ val OnSurfaceVariantDark = Color(0xFFCAC4D0)
 val ErrorColor = Color(0xFFB3261E)
 val OnErrorColor = Color(0xFFFFFFFF)
 
-// barvy pro hodnocení atd.
 val StarYellow = Color(0xFFFFC107)
+
 val StatusWantColor = Color(0xFF6750A4)
-val StatusWatchingColor = Color(0xFF7D5260)
-val StatusWatchedColor = Color(0xFF4F378B)
+val StatusWatchingColor = Color(0xFF00696E)
+val StatusWatchedColor = Color(0xFF386A20)

@@ -302,6 +302,7 @@ private fun MovieList(
                 year = item.movie.year,
                 posterPath = item.movie.posterPath,
                 rating = item.watchlistEntry?.starRating ?: 0,
+                status = item.watchlistEntry?.status,
                 onClick = { onMovieClick(movieId) },
                 isSelected = movieId in selectedIds,
                 isSelectionMode = isSelectionMode,
