@@ -36,7 +36,7 @@ interface WatchlistDao {
         """
         SELECT m.* FROM movies m
         INNER JOIN watchlist_entries w ON w.movieId = m.id
-        ORDER BY w.addedAt DESC
+        ORDER BY m.title COLLATE NOCASE ASC
         """
     )
     fun observeAllWatchlisted(): Flow<List<MovieWithGenresAndEntry>>
@@ -50,7 +50,7 @@ interface WatchlistDao {
         SELECT m.* FROM movies m
         INNER JOIN watchlist_entries w ON w.movieId = m.id
         WHERE w.status = :status
-        ORDER BY w.addedAt DESC
+        ORDER BY m.title COLLATE NOCASE ASC
         """
     )
     fun observeByStatus(status: WatchStatus): Flow<List<MovieWithGenresAndEntry>>
