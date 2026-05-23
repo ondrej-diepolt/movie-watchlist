@@ -127,7 +127,10 @@ fun MovieDetailScreen(
                     genres = uiState.movie!!.genres,
                     watchlistEntry = uiState.movie!!.watchlistEntry,
                     onStatusChange = viewModel::updateStatus,
-                    onSaveJournal = viewModel::updateRatingAndReview,
+                    onSaveJournal = { rating, review ->
+                        viewModel.updateRatingAndReview(rating, review)
+                        onBack()
+                    },
                     contentPadding = innerPadding
                 )
             }
